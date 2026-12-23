@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HustleGram</title>
+  <style>
+    :root {
+      --bg: #0b111a;
+      --panel: #121b27;
+      --panel-2: #182434;
+      --border: #25364c;
+      --text: #eef4fb;
+      --muted: #8fa3bc;
+      --blue: #3b82f6;
+      --blue-2: #2563eb;
+      --bubble-in: #172332;
+      --bubble-out: #234773;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ig-blue-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .pill.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .pill.danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    /* Pinned bar (Telegram multi-pin) */
+    .pinned-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      flex-wrap: wrap;
+    }
+    .pinned-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+    .pin-badge {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pinned-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.92rem;
+    }
+    .pinned-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-sm.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .btn-sm.danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    /* Card & Feed */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 56vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .msg {
+      background: var(--bubble-in);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      max-width: 84%;
+      align-self: flex-start;
+    }
+    .msg.mine {
+      background: var(--bubble-out);
+      border-color: #3b6ea5;
+      align-self: flex-end;
+    }
+    .msg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 0.8rem;
+    }
+    .author-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.72rem;
+      display: grid;
+      place-items: center;
+    }
+    .handle { color: var(--muted); font-size: 0.76rem; }
+    .msg-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 3px 7px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .icon-btn:hover { color: #fff; border-color: rgba(255,255,255,0.35); }
+    .msg-body { font-size: 0.96rem; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+
+    /* Media */
+    .media-grid { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .media-img {
+      width: 100%;
+      max-height: 340px;
+      object-fit: cover;
+      border-radius: 12px;
+      cursor: zoom-in;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .media-video {
+      width: 100%;
+      max-height: 360px;
+      border-radius: 12px;
+      background: #000;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .media-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* Typing indicator */
+    .typing-indicator {
+      min-height: 22px;
+      font-size: 0.84rem;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 4px;
+    }
+    .dots span {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #60a5fa;
+      animation: bounce 1.1s infinite ease-in-out;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.18s; }
+    .dots span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    /* Composer */
+    .composer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .composer-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    input[type="text"], textarea, select {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    textarea { flex: 1; min-height: 46px; resize: vertical; }
+
+    /* Feed & Marketplace */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 12px;
+    }
+    .post-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 14, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 18px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 88vh;
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      background: var(--panel);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Ban banner */
+    .ban-screen {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <!-- Instagram-style Blue Logo -->
+        <div class="ig-blue-logo" aria-label="HustleGram Logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1">
+            <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+            <circle cx="12" cy="12" r="4"></circle>
+            <circle cx="17.5" cy="6.5" r="1.1" fill="#ffffff" stroke="none"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">HustleGram</div>
+          <div class="brand-sub" id="sessionInfo">Signed in as @user</div>
+        </div>
+      </div>
+
+      <nav class="nav-pills">
+        <button class="pill active" data-tab="chat">Chat</button>
+        <button class="pill" data-tab="feed">Feed</button>
+        <button class="pill" data-tab="marketplace">Marketplace</button>
+        <button class="pill" data-tab="profile">Profile</button>
+        <a class="pill" href="admin.html">Admin</a>
+        <button class="pill danger" id="switchRoleBtn" title="Toggle demo user/admin session">Switch Role</button>
+      </nav>
+    </header>
+
+    <!-- Telegram-style Multi-Pin Bar -->
+    <section class="pinned-bar" id="pinnedBar">
+      <div class="pinned-left" id="cyclePinBtn" title="Click to cycle pinned messages">
+        <span class="pin-badge" id="pinCounter">PIN 1 / 1</span>
+        <span class="pinned-text" id="pinText">Welcome to HustleGram!</span>
+      </div>
+      <div class="pinned-actions">
+        <button class="btn-sm" id="prevPinBtn">Prev</button>
+        <button class="btn-sm" id="nextPinBtn">Next</button>
+        <button class="btn-sm danger hidden" id="unpinCurrentBtn">Unpin</button>
+      </div>
+    </section>
+
+    <!-- Ban Notice (if current user is banned) -->
+    <section class="ban-screen hidden" id="banScreen">
+      <h2>Account Restricted / Banned</h2>
+      <p style="color: var(--muted);">An administrator has banned your account from participating in HustleGram.</p>
+    </section>
+
+    <!-- CHAT TAB -->
+    <section class="card" id="tab-chat">
+      <div class="chat-list" id="chatList"></div>
+      <div class="typing-indicator" id="typingIndicator"></div>
+
+      <form class="composer" id="chatForm">
+        <div class="composer-row">
+          <textarea id="chatInput" placeholder="Write a message..."></textarea>
+        </div>
+        <div class="composer-row" style="align-items:center; justify-content:space-between;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <label class="btn-sm">
+              Photo / Video
+              <input type="file" id="chatMediaInput" accept="image/*,video/*" multiple hidden />
+            </label>
+            <span id="chatMediaPreview" style="font-size:0.8rem; color:var(--muted);"></span>
+          </div>
+          <button class="btn-sm primary" type="submit">Send</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- FEED TAB -->
+    <section class="card hidden" id="tab-feed">
+      <form class="composer" id="feedForm" style="margin-top:0; margin-bottom:14px;">
+        <div class="composer-row">
+          <input type="text" id="feedTitle" placeholder="Post headline..." style="flex:1;" />
+        </div>
+        <textarea id="feedBody" placeholder="Share a photo, video, or update..."></textarea>
+        <div class="composer-row" style="align-items:center; justify-content:space-between;">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label class="btn-sm">
+              Attach Photo / Video
+              <input type="file" id="feedMediaInput" accept="image/*,video/*" multiple hidden />
+            </label>
+            <span id="feedMediaPreview" style="font-size:0.8rem; color:var(--muted);"></span>
+          </div>
+          <button class="btn-sm primary" type="submit">Publish Post</button>
+        </div>
+      </form>
+      <div class="grid-2" id="feedList"></div>
+    </section>
+
+    <!-- MARKETPLACE TAB -->
+    <section class="card hidden" id="tab-marketplace">
+      <form class="composer" id="marketForm" style="margin-top:0; margin-bottom:14px;">
+        <div class="composer-row">
+          <input type="text" id="marketName" placeholder="Listing title..." style="flex:2;" />
+          <input type="text" id="marketPrice" placeholder="Price (e.g. $49)" style="flex:1;" />
+        </div>
+        <div class="composer-row" style="align-items:center; justify-content:space-between;">
+          <label class="btn-sm">
+            Photo / Video
+            <input type="file" id="marketMediaInput" accept="image/*,video/*" hidden />
+          </label>
+          <button class="btn-sm primary" type="submit">List Item</button>
+        </div>
+      </form>
+      <div class="grid-2" id="marketList"></div>
+    </section>
+
+    <!-- PROFILE TAB -->
+    <section class="card hidden" id="tab-profile">
+      <h3 style="margin-top:0;">Profile & Session</h3>
+      <div class="composer-row">
+        <input type="text" id="profileName" placeholder="Display name" />
+        <input type="text" id="profileHandle" placeholder="@handle" />
+        <button class="btn-sm primary" id="saveProfileBtn">Save Profile</button>
+      </div>
+      <p style="color:var(--muted); font-size:0.86rem; margin-top:10px;">
+        Permissions: Regular users can only delete their own messages and posts. Admins can delete any message or post, pin/unpin multiple messages, and ban/remove users.
+      </p>
+    </section>
+  </div>
+
+  <!-- Instant Photo Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="closeLightbox">Close</button>
+    <img id="lightboxImg" src="" alt="Full view" />
+  </div>
+
+  <script>
+    const STORAGE_KEY = "hustlegram_state_v2";
+    const TYPING_KEY = "hustlegram_typing_v2";
+    const CHANNEL_NAME = "hustlegram_sync_v2";
+    const bc = ("BroadcastChannel" in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+    const defaultState = {
+      locked: false,
+      currentUser: { id: "u_user1", name: "Alex Member", handle: "@alex", role: "user" },
+      users: [
+        { id: "u_admin", name: "Fasttaked Admin", handle: "@admin", role: "admin", banned: false },
+        { id: "u_user1", name: "Alex Member", handle: "@alex", role: "user", banned: false },
+        { id: "u_user2", name: "Maya Hustle", handle: "@maya", role: "@maya", role: "user", banned: false }
+      ],
+      pinnedIds: ["m_welcome"],
+      messages: [
+        {
+          id: "m_welcome",
+          authorId: "u_admin",
+          authorName: "Fasttaked Admin",
+          handle: "@admin",
+          text: "Welcome to HustleGram! Multiple pins, instant photos, instant video playback & download are active.",
+          time: "09:00 AM",
+          media: []
+        }
+      ],
+      posts: [
+        {
+          id: "p_1",
+          authorId: "u_admin",
+          authorName: "Fasttaked Admin",
+          handle: "@admin",
+          title: "Community Kickoff",
+          body: "Post photos or videos directly to the feed.",
+          media: []
+        }
+      ],
+      listings: [
+        {
+          id: "l_1",
+          authorId: "u_user1",
+          authorName: "Alex Member",
+          handle: "@alex",
+          title: "Creator Editing Pack",
+          price: "$25",
+          media: []
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultState), ...parsed };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+    let pinIndex = 0;
+    let typingTimer = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (bc) bc.postMessage({ type: "state" });
+      renderAll();
+    }
+
+    function isAdmin() {
+      return state.currentUser?.role === "admin";
+    }
+
+    function isCurrentUserBanned() {
+      const found = state.users.find(u => u.id === state.currentUser.id || u.handle === state.currentUser.handle);
+      return Boolean(found && found.banned);
+    }
+
+    function canDeleteItem(authorId) {
+      return isAdmin() || authorId === state.currentUser.id;
+    }
+
+    function readFilesAsMedia(fileList) {
+      const files = Array.from(fileList || []);
+      return Promise.all(files.map(file => new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const isVideo = file.type.startsWith("video/");
+          resolve({
+            name: file.name,
+            type: isVideo ? "video" : "image",
+            mime: file.type || (isVideo ? "video/mp4" : "image/jpeg"),
+            url: reader.result
+          });
+        };
+        reader.readAsDataURL(file);
+      })));
+    }
+
+    function renderMedia(media = []) {
+      if (!media.length) return "";
+      return `<div class="media-grid">` + media.map(m => {
+        if (m.type === "video") {
+          return `
+            <video class="media-video" src="${m.url}" controls preload="metadata" playsinline></video>
+            <div class="media-bar">
+              <a class="btn-sm" href="${m.url}" download="${escapeHtml(m.name || "hustlegram-video.mp4")}">Download Video</a>
+            </div>
+          `;
+        }
+        return `<img class="media-img" src="${m.url}" alt="${escapeHtml(m.name || "photo")}" onclick="openLightbox('${m.url}')" />`;
+      }).join("") + `</div>`;
+    }
+
+    function escapeHtml(str = "") {
+      return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+    }
+
+    function renderPinnedBar() {
+      const pins = state.messages.filter(m => state.pinnedIds.includes(m.id));
+      const counter = document.getElementById("pinCounter");
+      const text = document.getElementById("pinText");
+      const unpinBtn = document.getElementById("unpinCurrentBtn");
+      unpinBtn.classList.toggle("hidden", !isAdmin() || pins.length === 0);
+
+      if (!pins.length) {
+        counter.textContent = "PINS 0";
+        text.textContent = "No pinned messages yet.";
+        return;
+      }
+      pinIndex = ((pinIndex % pins.length) + pins.length) % pins.length;
+      const current = pins[pinIndex];
+      counter.textContent = `PIN ${pinIndex + 1} / ${pins.length}`;
+      text.textContent = `${current.authorName}: ${current.text || "[Media]"}`;
+    }
+
+    function renderChat() {
+      const list = document.getElementById("chatList");
+      list.innerHTML = state.messages.map(m => {
+        const mine = m.authorId === state.currentUser.id;
+        const isPinned = state.pinnedIds.includes(m.id);
+        const canDel = canDeleteItem(m.authorId);
+        const initials = (m.authorName || "HG").split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
+        return `
+          <div class="msg ${mine ? "mine" : ""}">
+            <div class="msg-head">
+              <div class="author-wrap">
+                <div class="avatar">${escapeHtml(initials)}</div>
+                <strong>${escapeHtml(m.authorName)}</strong>
+                <span class="handle">${escapeHtml(m.handle)} · ${escapeHtml(m.time || "")}</span>
+              </div>
+              <div class="msg-actions">
+                ${isAdmin() ? `<button class="icon-btn" onclick="togglePin('${m.id}')">${isPinned ? "Unpin" : "Pin"}</button>` : ""}
+                ${canDel ? `<button class="icon-btn" onclick="deleteMessage('${m.id}')">Delete</button>` : ""}
+              </div>
+            </div>
+            ${m.text ? `<div class="msg-body">${escapeHtml(m.text)}</div>` : ""}
+            ${renderMedia(m.media)}
+          </div>
+        `;
+      }).join("");
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function renderFeed() {
+      const el = document.getElementById("feedList");
+      el.innerHTML = state.posts.map(p => {
+        const canDel = canDeleteItem(p.authorId);
+        return `
+          <article class="post-card">
+            <div class="msg-head">
+              <div>
+                <strong>${escapeHtml(p.title || "Post")}</strong>
+                <div class="handle">${escapeHtml(p.authorName)} (${escapeHtml(p.handle)})</div>
+              </div>
+              ${canDel ? `<button class="icon-btn" onclick="deletePost('${p.id}')">Delete</button>` : ""}
+            </div>
+            <div class="msg-body">${escapeHtml(p.body || "")}</div>
+            ${renderMedia(p.media)}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderMarketplace() {
+      const el = document.getElementById("marketList");
+      el.innerHTML = state.listings.map(l => {
+        const canDel = canDeleteItem(l.authorId);
+        return `
+          <article class="post-card">
+            <div class="msg-head">
+              <div>
+                <strong>${escapeHtml(l.title)}</strong>
+                <div class="handle">${escapeHtml(l.price)} · ${escapeHtml(l.handle)}</div>
+              </div>
+              ${canDel ? `<button class="icon-btn" onclick="deleteListing('${l.id}')">Delete</button>` : ""}
+            </div>
+            ${renderMedia(l.media)}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderTyping() {
+      const el = document.getElementById("typingIndicator");
+      try {
+        const raw = localStorage.getItem(TYPING_KEY);
+        if (!raw) { el.innerHTML = ""; return; }
+        const data = JSON.parse(raw);
+        if (!data || data.userId === state.currentUser.id || Date.now() - data.ts > 2600) {
+          el.innerHTML = "";
+          return;
+        }
+        el.innerHTML = `<span>${escapeHtml(data.name)} is typing</span><span class="dots"><span></span><span></span><span></span></span>`;
+      } catch {
+        el.innerHTML = "";
+      }
+    }
+
+    function renderAll() {
+      const banned = isCurrentUserBanned();
+      document.getElementById("banScreen").classList.toggle("hidden", !banned);
+      document.getElementById("sessionInfo").textContent =
+        `Signed in as ${state.currentUser.name} (${state.currentUser.handle}) · ${state.currentUser.role.toUpperCase()}`;
+      document.getElementById("profileName").value = state.currentUser.name;
+      document.getElementById("profileHandle").value = state.currentUser.handle;
+
+      renderPinnedBar();
+      renderChat();
+      renderFeed();
+      renderMarketplace();
+      renderTyping();
+    }
+
+    // Actions
+    window.togglePin = function(id) {
+      if (!isAdmin()) return;
+      if (state.pinnedIds.includes(id)) {
+        state.pinnedIds = state.pinnedIds.filter(x => x !== id);
+      } else {
+        state.pinnedIds.push(id);
+      }
+      saveState();
+    };
+
+    window.deleteMessage = function(id) {
+      const msg = state.messages.find(m => m.id === id);
+      if (!msg || !canDeleteItem(msg.authorId)) return alert("You can only delete your own messages.");
+      state.messages = state.messages.filter(m => m.id !== id);
+      state.pinnedIds = state.pinnedIds.filter(x => x !== id);
+      saveState();
+    };
+
+    window.deletePost = function(id) {
+      const post = state.posts.find(p => p.id === id);
+      if (!post || !canDeleteItem(post.authorId)) return alert("You can only delete your own posts.");
+      state.posts = state.posts.filter(p => p.id !== id);
+      saveState();
+    };
+
+    window.deleteListing = function(id) {
+      const item = state.listings.find(l => l.id === id);
+      if (!item || !canDeleteItem(item.authorId)) return alert("You can only delete your own listings.");
+      state.listings = state.listings.filter(l => l.id !== id);
+      saveState();
+    };
+
+    window.openLightbox = function(src) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightbox").classList.add("open");
+    };
+
+    document.getElementById("closeLightbox").addEventListener("click", () => {
+      document.getElementById("lightbox").classList.remove("open");
+    });
+
+    // Tabs
+    document.querySelectorAll(".pill[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill[data-tab]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["chat", "feed", "marketplace", "profile"].forEach(t => {
+          document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        });
+      });
+    });
+
+    // Role toggle for testing
+    document.getElementById("switchRoleBtn").addEventListener("click", () => {
+      if (state.currentUser.role === "admin") {
+        state.currentUser = { id: "u_user1", name: "Alex Member", handle: "@alex", role: "user" };
+      } else {
+        state.currentUser = { id: "u_admin", name: "Fasttaked Admin", handle: "@admin", role: "admin" };
+      }
+      saveState();
+    });
+
+    // Typing broadcast
+    const chatInput = document.getElementById("chatInput");
+    chatInput.addEventListener("input", () => {
+      if (isCurrentUserBanned()) return;
+      const payload = { userId: state.currentUser.id, name: state.currentUser.name, ts: Date.now() };
+      localStorage.setItem(TYPING_KEY, JSON.stringify(payload));
+      if (bc) bc.postMessage({ type: "typing", payload });
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => {
+        localStorage.removeItem(TYPING_KEY);
+        if (bc) bc.postMessage({ type: "typing", payload: null });
+      }, 2200);
+    });
+
+    // File previews
+    document.getElementById("chatMediaInput").addEventListener("change", (e) => {
+      const names = Array.from(e.target.files || []).map(f => f.name);
+      document.getElementById("chatMediaPreview").textContent = names.length ? names.join(", ") : "";
+    });
+    document.getElementById("feedMediaInput").addEventListener("change", (e) => {
+      const names = Array.from(e.target.files || []).map(f => f.name);
+      document.getElementById("feedMediaPreview").textContent = names.length ? names.join(", ") : "";
+    });
+
+    // Send chat
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isCurrentUserBanned()) return alert("Your account is banned.");
+      if (state.locked && !isAdmin()) return alert("Group chat is locked by Admin.");
+      const text = chatInput.value.trim();
+      const files = document.getElementById("chatMediaInput").files;
+      const media = await readFilesAsMedia(files);
+      if (!text && !media.length) return;
+
+      state.messages.push({
+        id: "m_" + Date.now(),
+        authorId: state.currentUser.id,
+        authorName: state.currentUser.name,
+        handle: state.currentUser.handle,
+        text,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        media
+      });
+      chatInput.value = "";
+      document.getElementById("chatMediaInput").value = "";
+      document.getElementById("chatMediaPreview").textContent = "";
+      localStorage.removeItem(TYPING_KEY);
+      saveState();
+    });
+
+    // Publish feed post
+    document.getElementById("feedForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isCurrentUserBanned()) return alert("Your account is banned.");
+      const title = document.getElementById("feedTitle").value.trim();
+      const body = document.getElementById("feedBody").value.trim();
+      const media = await readFilesAsMedia(document.getElementById("feedMediaInput").files);
+      if (!title && !body && !media.length) return;
+      state.posts.unshift({
+        id: "p_" + Date.now(),
+        authorId: state.currentUser.id,
+        authorName: state.currentUser.name,
+        handle: state.currentUser.handle,
+        title: title || "Update",
+        body,
+        media
+      });
+      e.target.reset();
+      document.getElementById("feedMediaPreview").textContent = "";
+      saveState();
+    });
+
+    // List marketplace item
+    document.getElementById("marketForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isCurrentUserBanned()) return alert("Your account is banned.");
+      const title = document.getElementById("marketName").value.trim();
+      const price = document.getElementById("marketPrice").value.trim() || "Free";
+      const media = await readFilesAsMedia(document.getElementById("marketMediaInput").files);
+      if (!title) return;
+      state.listings.unshift({
+        id: "l_" + Date.now(),
+        authorId: state.currentUser.id,
+        authorName: state.currentUser.name,
+        handle: state.currentUser.handle,
+        title,
+        price,
+        media
+      });
+      e.target.reset();
+      saveState();
+    });
+
+    // Profile save
+    document.getElementById("saveProfileBtn").addEventListener("click", () => {
+      const name = document.getElementById("profileName").value.trim() || state.currentUser.name;
+      const handleRaw = document.getElementById("profileHandle").value.trim() || state.currentUser.handle;
+      const handle = handleRaw.startsWith("@") ? handleRaw : "@" + handleRaw;
+      state.currentUser.name = name;
+      state.currentUser.handle = handle;
+      saveState();
+    });
+
+    // Pin cycling
+    document.getElementById("prevPinBtn").addEventListener("click", () => { pinIndex--; renderPinnedBar(); });
+    document.getElementById("nextPinBtn").addEventListener("click", () => { pinIndex++; renderPinnedBar(); });
+    document.getElementById("cyclePinBtn").addEventListener("click", () => { pinIndex++; renderPinnedBar(); });
+    document.getElementById("unpinCurrentBtn").addEventListener("click", () => {
+      if (!isAdmin()) return;
+      const pins = state.messages.filter(m => state.pinnedIds.includes(m.id));
+      if (!pins.length) return;
+      const cur = pins[pinIndex % pins.length];
+      state.pinnedIds = state.pinnedIds.filter(id => id !== cur.id);
+      saveState();
+    });
+
+    // Cross-tab sync
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY) { state = loadState(); renderAll(); }
+      if (e.key === TYPING_KEY) renderTyping();
+    });
+    if (bc) {
+      bc.onmessage = (ev) => {
+        if (ev.data?.type === "state") { state = loadState(); renderAll(); }
+        if (ev.data?.type === "typing") renderTyping();
+      };
+    }
+    setInterval(renderTyping, 1000);
+    renderAll();
+  </script>
+</body>
+</html>
